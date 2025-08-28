@@ -1,0 +1,45 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oauth2-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    networks:
+      - oauth2-network
+    # Uncomment the following lines when you add a database
+    # depends_on:
+    #   - db
+    # volumes:
+    #   - ./:/app
+    #   - /app/node_modules
+
+  # Example database service (uncomment when needed)
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: oauth2-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: ${DB_USER:-postgres}
+  #     POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+  #     POSTGRES_DB: ${DB_NAME:-oauth2}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - oauth2-network
+
+networks:
+  oauth2-network:
+    driver: bridge
+
+# volumes:
+#   postgres_data:
