@@ -23,76 +23,157 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+OAuth2 Authentication Service with Google and Yandex providers built with NestJS. This project demonstrates how to implement OAuth2 authentication using Passport.js strategies for both Google and Yandex.
 
-## Project setup
+## Features
 
-```bash
-$ npm install
+- Google OAuth2 authentication
+- Yandex OAuth2 authentication
+- JWT token generation
+- Swagger API documentation
+- Environment-based configuration
+
+## Project Structure
+
+```
+src/
+├── oauth-google/
+│   ├── google-oauth.guard.ts  # Google OAuth guard
+│   └── google.strategy.ts     # Google OAuth strategy
+├── oauth-yandex/
+│   ├── yandex-oauth.guard.ts  # Yandex OAuth guard
+│   └── yandex.strategy.ts     # Yandex OAuth strategy
+├── app.controller.ts          # Main controller with auth endpoints
+├── app.module.ts              # Root application module
+└── main.ts                    # Application entry point
 ```
 
-## Compile and run the project
+## Authentication Flow
 
-```bash
-# development
-$ npm run start
+1. User initiates OAuth flow by visiting `/auth/google` or `/auth/yandex`
+2. User authenticates with the provider (Google/Yandex)
+3. Provider redirects back to our callback URL with an authorization code
+4. Server exchanges code for access/refresh tokens
+5. User receives JWT token for subsequent authenticated requests
 
-# watch mode
-$ npm run start:dev
+## Code Examples
 
-# production mode
-$ npm run start:prod
+### Google OAuth Strategy
+
+```typescript
+// google.strategy.ts
+@Injectable()
+export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
+  constructor() {
+    super({
+      clientID: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      callbackURL: 'http://localhost:3000/auth/google/callback',
+      scope: ['email', 'profile'],
+    });
+  }
+  
+  async validate(accessToken: string, refreshToken: string, profile: any) {
+    // Process and return user data
+    return {
+      email: profile.emails[0].value,
+      firstName: profile.name.givenName,
+      lastName: profile.name.familyName,
+      accessToken,
+    };
+  }
+}
 ```
 
-## Run tests
+### Yandex OAuth Strategy
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```typescript
+// yandex.strategy.ts
+@Injectable()
+export class YandexStrategy extends PassportStrategy(Strategy, 'yandex') {
+  constructor() {
+    super({
+      authorizationURL: 'https://oauth.yandex.ru/authorize',
+      tokenURL: 'https://oauth.yandex.ru/token',
+      clientID: process.env.YANDEX_CLIENT_ID,
+      clientSecret: process.env.YANDEX_CLIENT_SECRET,
+      callbackURL: 'http://localhost:3000/auth/yandex/callback',
+      scope: ['login:email', 'userinfo.email', 'userinfo.profile'],
+    });
+  }
+  
+  async validate(accessToken: string, refreshToken: string, profile: any) {
+    // Process and return user data
+    return {
+      email: profile.emails[0].value,
+      name: profile.displayName,
+      accessToken,
+    };
+  }
+}
 ```
 
-## Deployment
+## Environment Variables
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Create a `.env` file in the root directory with the following variables:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```env
+# Google OAuth
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Yandex OAuth
+YANDEX_CLIENT_ID=your_yandex_client_id
+YANDEX_CLIENT_SECRET=your_yandex_client_secret
+YANDEX_REDIRECT_URI=http://localhost:3000
+
+# App
+PORT=3000
+JWT_SECRET=your_jwt_secret
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## API Endpoints
 
-## Resources
+- `GET /auth/google` - Initiate Google OAuth flow
+- `GET /auth/google/callback` - Google OAuth callback
+- `GET /auth/yandex` - Initiate Yandex OAuth flow
+- `GET /auth/yandex/callback` - Yandex OAuth callback
+- `GET /profile` - Get current user profile (protected route)
 
-Check out a few resources that may come in handy when working with NestJS:
+## Development
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Set up environment variables in `.env`
+4. Run the application:
+   ```bash
+   # Development
+   npm run start:dev
+   
+   # Production
+   npm run build
+   npm run start:prod
+   ```
+5. Access Swagger documentation at `http://localhost:3000/api`
 
-## Support
+## Testing
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Run the test suite:
 
-## Stay in touch
+```bash
+# Unit tests
+npm run test
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:cov
+```
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is [MIT licensed](LICENSE).
