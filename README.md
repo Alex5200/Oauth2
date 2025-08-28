@@ -1,3 +1,20 @@
+# OAuth2 Authentication Service
+
+> **Roadmap** 🚀
+> 
+> ### Planned Features:
+> - [ ] GitHub OAuth2 Integration
+> - [ ] VK OAuth2 Integration
+> - [ ] Telegram Login Widget Integration
+> - [ ] Prisma ORM for Database Operations
+> - [ ] User Management System
+> - [ ] Role-based Access Control (RBAC)
+> - [ ] Refresh Token Rotation
+> - [ ] Rate Limiting
+> - [ ] Email Verification
+> - [ ] Two-Factor Authentication (2FA)
+> - [ ] API Documentation with Swagger/OpenAPI
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
